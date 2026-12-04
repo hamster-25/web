@@ -5,14 +5,16 @@ const CONFIG = {
   count: 14000,          // 형태를 만드는 입자 수 (데스크톱)
   mobileCount: 7000,     // 형태를 만드는 입자 수 (화면 폭 700px 미만)
   sphereRadius: 1.85,
-  squareSize: 3.5,
+  cubeSize: 2.4,         // 큐브 한 변의 길이
+  cubeEdgeRatio: 0.25,   // 모서리 선에 모으는 입자 비율 (클수록 윤곽이 또렷함)
+  cubeSpin: 0.5,         // 큐브 회전 속도
   pointSize: 2.4,        // 입자 크기(px)
   opacity: 0.95,
   mobileOpacity: 0.7,    // 모바일은 글자와 겹치므로 조금 흐리게
   colorDark: 0xf2bd00,   // 파티클 뒤쪽의 진한 노랑
   colorLight: 0xfff27a,  // 파티클 앞쪽의 밝은 노랑
   colorBackground: 0xe0c04a, // 주변 배경 입자
-  offsetRatio: 0.21,    // 넓은 화면에서 구체·사각형을 오른쪽으로 보내는 비율
+  offsetRatio: 0.21,    // 넓은 화면에서 구체·큐브를 오른쪽으로 보내는 비율
   flowSpeed: 0.035,      // 리본이 흐르는 속도
   interval: 4,           // 다음 형태로 바뀌는 주기(초)
   transition: 1.5        // 주기 중 변형에 쓰는 시간(초). 나머지는 형태 유지
@@ -32,29 +34,24 @@ function createSpherePoints(count, radius) {
   return points;
 }
 
-// 사각형: 평평한 면. 구체의 위아래·좌우 순서를 유지해 변형이 자연스럽게 보이도록 배치
-function createSquarePoints(spherePoints, size) {
-  const count = spherePoints.length;
-  const side = Math.ceil(Math.sqrt(count));
-  const result = new Array(count);
-  for (let start = 0, row = 0; start < count; start += side, row++) {
-    const order = [];
-    for (let i = start; i < Math.min(start + side, count); i++) order.push(i);
-    order.sort((a, b) => spherePoints[a][0] - spherePoints[b][0]);
-    order.forEach((index, column) => {
-      result[index] = [
-        (column / (side - 1) - 0.5) * size,
-        (0.5 - row / (side - 1)) * size,
-        (Math.random() - 0.5) * 0.04
-      ];
-    });
-  }
-  return result;
+// 입체 큐브: 구체의 각 점을 같은 방향의 큐브 표면으로 옮겨 변형이 자연스럽게 보이도록 함
+function createCubePoints(spherePoints, size, edgeRatio) {
+  const half = size / 2;
+  return spherePoints.map((point) => {
+    const largest = Math.max(...point.map(Math.abs));
+    const cubePoint = point.map((value) => (value / largest) * half);
+    // 일부 입자는 가장 가까운 모서리 선에 붙여 큐브 윤곽을 살림
+    if (Math.random() < edgeRatio) {
+      const axes = [0, 1, 2].sort((a, b) => Math.abs(cubePoint[b]) - Math.abs(cubePoint[a]));
+      cubePoint[axes[1]] = Math.sign(cubePoint[axes[1]]) * half;
+    }
+    return cubePoint;
+  });
 }
 
 function createParticleGeometry(count) {
   const sphere = createSpherePoints(count, CONFIG.sphereRadius);
-  const square = createSquarePoints(sphere, CONFIG.squareSize);
+  const cube = createCubePoints(sphere, CONFIG.cubeSize, CONFIG.cubeEdgeRatio);
   const flow = new Float32Array(count * 4);   // 흐름 위치, 리본 번호, 두께 방향 2개
   const seeds = new Float32Array(count);
 
@@ -69,19 +66,20 @@ function createParticleGeometry(count) {
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(sphere.flat(), 3));
-  geometry.setAttribute("aSquare", new THREE.Float32BufferAttribute(square.flat(), 3));
+  geometry.setAttribute("aCube", new THREE.Float32BufferAttribute(cube.flat(), 3));
   geometry.setAttribute("aFlow", new THREE.BufferAttribute(flow, 4));
   geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
   return geometry;
 }
 
 const vertexShader = /* glsl */ `
-  attribute vec3 aSquare;
+  attribute vec3 aCube;
   attribute vec4 aFlow;
   attribute float aSeed;
 
   uniform float uTime;
-  uniform float uToSquare;
+  uniform float uCubeSpin;
+  uniform float uToCube;
   uniform float uToFlow;
   uniform float uToSphere;
   uniform float uFlowWidth;
@@ -106,8 +104,15 @@ const vertexShader = /* glsl */ `
     return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
   }
 
+  // 위아래 면이 보이도록 앞으로 기울임
+  vec3 tilt(vec3 p, float angle) {
+    float c = cos(angle);
+    float s = sin(angle);
+    return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z);
+  }
+
   void main() {
-    float toSquare = stagger(uToSquare);
+    float toCube = stagger(uToCube);
     float toFlow = stagger(uToFlow);
     float toSphere = stagger(uToSphere);
 
@@ -115,9 +120,8 @@ const vertexShader = /* glsl */ `
     vec3 sphere = spin(position, uTime * 0.18);
     sphere *= 1.0 + 0.025 * sin(uTime * 1.2 + position.y * 4.0 + aSeed * 2.0);
 
-    // 사각형 면 (잔잔한 물결)
-    vec3 square = aSquare;
-    square.z += sin(square.x * 2.2 + uTime) * cos(square.y * 2.0 + uTime * 0.7) * 0.12;
+    // 입체 큐브 (기울인 채로 회전)
+    vec3 cube = tilt(spin(aCube, uTime * uCubeSpin + 0.6), 0.5);
 
     // 플로우 (가로로 흐르는 리본 3줄)
     float u = fract(aFlow.x + uTime * uFlowSpeed);
@@ -131,12 +135,12 @@ const vertexShader = /* glsl */ `
       cos(phase * 0.8) * 0.7 + aFlow.w * 0.3
     );
 
-    vec3 p = mix(sphere, square, toSquare);
+    vec3 p = mix(sphere, cube, toCube);
     p = mix(p, flow, toFlow);
     p = mix(p, sphere, toSphere);
 
     // 변형 중간에만 살짝 흩어졌다가 모임
-    float burst = sin(toSquare * PI) + sin(toFlow * PI) + sin(toSphere * PI);
+    float burst = sin(toCube * PI) + sin(toFlow * PI) + sin(toSphere * PI);
     p += vec3(
       sin(aSeed * 91.0 + uTime * 0.9),
       cos(aSeed * 57.0 + uTime * 0.8),
@@ -197,7 +201,7 @@ if (host) {
   const group = new THREE.Group();
   scene.add(group);
 
-  // 중앙의 형태 변환 파티클: 구체 → 사각형 → 플로우 → 구체
+  // 중앙의 형태 변환 파티클: 구체 → 큐브 → 플로우 → 구체
   const isMobile = window.innerWidth < 700;
   const morphMaterial = new THREE.ShaderMaterial({
     vertexShader,
@@ -207,7 +211,8 @@ if (host) {
     blending: THREE.AdditiveBlending,
     uniforms: {
       uTime: { value: 0 },
-      uToSquare: { value: 0 },
+      uCubeSpin: { value: CONFIG.cubeSpin },
+      uToCube: { value: 0 },
       uToFlow: { value: 0 },
       uToSphere: { value: 0 },
       uFlowWidth: { value: 12 },
@@ -289,7 +294,7 @@ if (host) {
     pointer.x += (pointer.targetX - pointer.x) * 0.035;
     pointer.y += (pointer.targetY - pointer.y) * 0.035;
 
-    // 0: 구체→사각형, 1: 사각형→플로우, 2: 플로우→구체
+    // 0: 구체→큐브, 1: 큐브→플로우, 2: 플로우→구체
     const step = Math.floor(cycleTime / CONFIG.interval) % 3;
     const holdTime = CONFIG.interval - CONFIG.transition;
     const progress = THREE.MathUtils.clamp(((cycleTime % CONFIG.interval) - holdTime) / CONFIG.transition, 0, 1);
@@ -297,7 +302,7 @@ if (host) {
 
     const uniforms = morphMaterial.uniforms;
     uniforms.uTime.value = elapsed;
-    uniforms.uToSquare.value = stage(0);
+    uniforms.uToCube.value = stage(0);
     uniforms.uToFlow.value = stage(1);
     uniforms.uToSphere.value = stage(2);
 

@@ -16,21 +16,13 @@ dots.forEach(dot => {
   });
 });
 
+// 화면 세로 중앙을 지나는 섹션을 현재 섹션으로 표시 (섹션 높이가 달라도 동작)
 const sectionObserver = new IntersectionObserver(entries => {
-  const visible = entries
-    .filter(entry => entry.isIntersecting)
-    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+  const visible = entries.find(entry => entry.isIntersecting);
   if (visible) setActiveSection(visible.target.id);
-}, { threshold: [0.25, 0.45, 0.65] });
+}, { rootMargin: "-50% 0px -50% 0px", threshold: 0 });
 
 sections.forEach(section => sectionObserver.observe(section));
-
-// 비디오 파일이 아직 없을 때 브라우저 기본 검은 플레이어만 노출되지 않도록 처리
-document.querySelectorAll("video").forEach(video => {
-  video.addEventListener("error", () => {
-    video.style.display = "none";
-  });
-});
 
 // 섹션 1의 WebGL 캔버스는 보일 때만 애니메이션을 계속 진행
 document.addEventListener("visibilitychange", () => {

@@ -1,7 +1,189 @@
 import * as THREE from "three";
 
+// 섹션 1 파티클 설정: 모양이나 속도는 여기 값만 바꾸면 됩니다.
+const CONFIG = {
+  count: 14000,          // 형태를 만드는 입자 수 (데스크톱)
+  mobileCount: 7000,     // 형태를 만드는 입자 수 (화면 폭 700px 미만)
+  sphereRadius: 1.85,
+  squareSize: 3.5,
+  pointSize: 2.4,        // 입자 크기(px)
+  opacity: 0.95,
+  mobileOpacity: 0.7,    // 모바일은 글자와 겹치므로 조금 흐리게
+  colorDark: 0xf2bd00,   // 파티클 뒤쪽의 진한 노랑
+  colorLight: 0xfff27a,  // 파티클 앞쪽의 밝은 노랑
+  colorBackground: 0xe0c04a, // 주변 배경 입자
+  offsetRatio: 0.21,    // 넓은 화면에서 구체·사각형을 오른쪽으로 보내는 비율
+  flowSpeed: 0.035,      // 리본이 흐르는 속도
+  damping: 5,            // 클수록 스크롤을 빠르게 따라옴
+  // 스크롤 진행률(0~1) 중 형태가 바뀌는 구간. 구간 사이에서는 형태를 유지합니다.
+  toSquare: [0.10, 0.32],
+  toFlow: [0.42, 0.62],
+  toSphere: [0.74, 0.92]
+};
+
+// 구체: 입자를 고르게 분포 (위에서 아래 순서)
+function createSpherePoints(count, radius) {
+  const points = [];
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < count; i++) {
+    const y = 1 - ((i + 0.5) / count) * 2;
+    const ring = Math.sqrt(1 - y * y);
+    const theta = goldenAngle * i;
+    const r = radius * (0.97 + Math.random() * 0.06);
+    points.push([Math.cos(theta) * ring * r, y * r, Math.sin(theta) * ring * r]);
+  }
+  return points;
+}
+
+// 사각형: 평평한 면. 구체의 위아래·좌우 순서를 유지해 변형이 자연스럽게 보이도록 배치
+function createSquarePoints(spherePoints, size) {
+  const count = spherePoints.length;
+  const side = Math.ceil(Math.sqrt(count));
+  const result = new Array(count);
+  for (let start = 0, row = 0; start < count; start += side, row++) {
+    const order = [];
+    for (let i = start; i < Math.min(start + side, count); i++) order.push(i);
+    order.sort((a, b) => spherePoints[a][0] - spherePoints[b][0]);
+    order.forEach((index, column) => {
+      result[index] = [
+        (column / (side - 1) - 0.5) * size,
+        (0.5 - row / (side - 1)) * size,
+        (Math.random() - 0.5) * 0.04
+      ];
+    });
+  }
+  return result;
+}
+
+function createParticleGeometry(count) {
+  const sphere = createSpherePoints(count, CONFIG.sphereRadius);
+  const square = createSquarePoints(sphere, CONFIG.squareSize);
+  const flow = new Float32Array(count * 4);   // 흐름 위치, 리본 번호, 두께 방향 2개
+  const seeds = new Float32Array(count);
+
+  for (let i = 0; i < count; i++) {
+    // 가운데가 촘촘한 분포
+    flow[i * 4] = Math.random();
+    flow[i * 4 + 1] = i % 3;
+    flow[i * 4 + 2] = Math.random() + Math.random() - 1;
+    flow[i * 4 + 3] = Math.random() + Math.random() - 1;
+    seeds[i] = Math.random();
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(sphere.flat(), 3));
+  geometry.setAttribute("aSquare", new THREE.Float32BufferAttribute(square.flat(), 3));
+  geometry.setAttribute("aFlow", new THREE.BufferAttribute(flow, 4));
+  geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+  return geometry;
+}
+
+const vertexShader = /* glsl */ `
+  attribute vec3 aSquare;
+  attribute vec4 aFlow;
+  attribute float aSeed;
+
+  uniform float uTime;
+  uniform float uToSquare;
+  uniform float uToFlow;
+  uniform float uToSphere;
+  uniform float uFlowWidth;
+  uniform float uFlowSpeed;
+  uniform float uPointSize;
+  uniform float uPixelRatio;
+
+  varying float vShade;
+  varying float vAlpha;
+
+  const float PI = 3.14159265;
+
+  // 입자마다 출발 시점을 다르게 해서 한꺼번에 움직이지 않도록 함
+  float stagger(float progress) {
+    float local = clamp((progress - aSeed * 0.35) / 0.65, 0.0, 1.0);
+    return local * local * (3.0 - 2.0 * local);
+  }
+
+  vec3 spin(vec3 p, float angle) {
+    float c = cos(angle);
+    float s = sin(angle);
+    return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
+  }
+
+  void main() {
+    float toSquare = stagger(uToSquare);
+    float toFlow = stagger(uToFlow);
+    float toSphere = stagger(uToSphere);
+
+    // 구체 (천천히 자전, 표면이 살짝 숨 쉬듯 움직임)
+    vec3 sphere = spin(position, uTime * 0.18);
+    sphere *= 1.0 + 0.025 * sin(uTime * 1.2 + position.y * 4.0 + aSeed * 2.0);
+
+    // 사각형 면 (잔잔한 물결)
+    vec3 square = aSquare;
+    square.z += sin(square.x * 2.2 + uTime) * cos(square.y * 2.0 + uTime * 0.7) * 0.12;
+
+    // 플로우 (가로로 흐르는 리본 3줄)
+    float u = fract(aFlow.x + uTime * uFlowSpeed);
+    float lane = aFlow.y;
+    float x = (u - 0.5) * uFlowWidth;
+    float phase = x * 0.75 + uTime * 0.6 + lane * 2.1;
+    float thickness = 0.2 + 0.16 * sin(x * 1.3 - uTime + lane);
+    vec3 flow = vec3(
+      x,
+      sin(phase) * 0.7 + (lane - 1.0) * 0.4 + aFlow.z * thickness,
+      cos(phase * 0.8) * 0.7 + aFlow.w * 0.3
+    );
+
+    vec3 p = mix(sphere, square, toSquare);
+    p = mix(p, flow, toFlow);
+    p = mix(p, sphere, toSphere);
+
+    // 변형 중간에만 살짝 흩어졌다가 모임
+    float burst = sin(toSquare * PI) + sin(toFlow * PI) + sin(toSphere * PI);
+    p += vec3(
+      sin(aSeed * 91.0 + uTime * 0.9),
+      cos(aSeed * 57.0 + uTime * 0.8),
+      sin(aSeed * 33.0 + uTime * 0.7)
+    ) * burst * 0.28;
+
+    // 리본 양 끝은 부드럽게 사라지게 해서 순간 이동이 보이지 않도록 함
+    float flowWeight = toFlow * (1.0 - toSphere);
+    float edge = smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.88, 1.0, u));
+    vAlpha = mix(1.0, edge, smoothstep(0.0, 0.15, flowWeight));
+
+    vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    gl_PointSize = uPointSize * uPixelRatio * (0.55 + aSeed * 0.9) * (9.0 / -mvPosition.z);
+
+    // 앞쪽 입자는 밝게, 뒤쪽은 어둡게
+    vShade = clamp(0.5 + p.z * 0.28 + (aSeed - 0.5) * 0.35, 0.0, 1.0);
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  uniform vec3 uColorDark;
+  uniform vec3 uColorLight;
+  uniform float uOpacity;
+
+  varying float vShade;
+  varying float vAlpha;
+
+  void main() {
+    float distanceToCenter = length(gl_PointCoord - 0.5);
+    float disc = 1.0 - smoothstep(0.2, 0.5, distanceToCenter);
+    if (disc <= 0.0) discard;
+    vec3 color = mix(uColorDark, uColorLight, vShade);
+    gl_FragColor = vec4(color, disc * vAlpha * uOpacity * (0.45 + vShade * 0.55));
+    #include <colorspace_fragment>
+  }
+`;
+
 const host = document.querySelector("#webgl-container");
 if (host) {
+  const heroSection = host.closest(".hero-section");
+  const heroSticky = host.parentElement;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x08090b);
   scene.fog = new THREE.FogExp2(0x08090b, 0.055);
@@ -17,32 +199,38 @@ if (host) {
   renderer.toneMappingExposure = 1.15;
   host.appendChild(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-  const keyLight = new THREE.PointLight(0xe8edf5, 95, 30);
-  keyLight.position.set(4, 4, 6);
-  scene.add(keyLight);
-  const rimLight = new THREE.PointLight(0x7186a8, 75, 25);
-  rimLight.position.set(-5, -2, -4);
-  scene.add(rimLight);
-  const warmLight = new THREE.PointLight(0xffffff, 35, 20);
-  warmLight.position.set(0, 5, -3);
-  scene.add(warmLight);
-
   const group = new THREE.Group();
   scene.add(group);
 
-  // 중앙의 추상적인 크롬 링 오브젝트: 추후 직접 제작한 GLB 모델로 교체 가능
-  const torusGeometry = new THREE.TorusKnotGeometry(1.35, 0.42, 240, 32, 2, 5);
-  const chromeMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xb9c2cf,
-    metalness: 0.92,
-    roughness: 0.16,
-    clearcoat: 1,
-    clearcoatRoughness: 0.08
+  // 중앙의 형태 변환 파티클: 구체 → 사각형 → 플로우 → 구체
+  const isMobile = window.innerWidth < 700;
+  const morphMaterial = new THREE.ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uToSquare: { value: 0 },
+      uToFlow: { value: 0 },
+      uToSphere: { value: 0 },
+      uFlowWidth: { value: 12 },
+      uFlowSpeed: { value: CONFIG.flowSpeed },
+      uPointSize: { value: CONFIG.pointSize },
+      uPixelRatio: { value: renderer.getPixelRatio() },
+      uColorDark: { value: new THREE.Color(CONFIG.colorDark) },
+      uColorLight: { value: new THREE.Color(CONFIG.colorLight) },
+      uOpacity: { value: isMobile ? CONFIG.mobileOpacity : CONFIG.opacity }
+    }
   });
-  const heroObject = new THREE.Mesh(torusGeometry, chromeMaterial);
-  heroObject.rotation.set(0.35, 0.2, -0.25);
-  group.add(heroObject);
+  const morphParticles = new THREE.Points(
+    createParticleGeometry(isMobile ? CONFIG.mobileCount : CONFIG.count),
+    morphMaterial
+  );
+  // 위치를 셰이더에서 계산하므로 화면 밖 판정으로 잘리지 않게 함
+  morphParticles.frustumCulled = false;
+  group.add(morphParticles);
 
   // 주변의 미세한 입자 필드
   const particleCount = 950;
@@ -57,23 +245,30 @@ if (host) {
   }
   const particleGeometry = new THREE.BufferGeometry();
   particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  const particleMaterial = new THREE.PointsMaterial({ color: 0x9ca8b9, size: 0.018, transparent: true, opacity: 0.62, sizeAttenuation: true });
+  const particleMaterial = new THREE.PointsMaterial({ color: CONFIG.colorBackground, size: 0.018, transparent: true, opacity: 0.62, sizeAttenuation: true });
   const particles = new THREE.Points(particleGeometry, particleMaterial);
   scene.add(particles);
 
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
   const clock = new THREE.Clock();
+  let elapsed = 0;
   let scrollProgress = 0;
+  let smoothProgress = 0;
+  let shapeOffset = 0;
+  let shapeScale = 1;
 
   window.addEventListener("pointermove", (event) => {
     pointer.targetX = (event.clientX / window.innerWidth - 0.5) * 0.7;
     pointer.targetY = (event.clientY / window.innerHeight - 0.5) * 0.45;
   }, { passive: true });
 
-  window.addEventListener("scroll", () => {
-    const heroHeight = Math.max(host.parentElement?.offsetHeight || window.innerHeight, 1);
-    scrollProgress = Math.min(window.scrollY / heroHeight, 1);
-  }, { passive: true });
+  // 섹션 1 안에서 화면이 고정된 동안의 스크롤 진행률 (0~1)
+  function updateScrollProgress() {
+    const distance = heroSection.offsetHeight - heroSticky.offsetHeight;
+    const scrolled = -heroSection.getBoundingClientRect().top;
+    scrollProgress = distance > 0 ? THREE.MathUtils.clamp(scrolled / distance, 0, 1) : 0;
+  }
+  window.addEventListener("scroll", updateScrollProgress, { passive: true });
 
   function resize() {
     const width = host.clientWidth || window.innerWidth;
@@ -81,25 +276,52 @@ if (host) {
     camera.aspect = width / height;
     camera.position.z = width < 700 ? 11 : 9;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+    renderer.setSize(width, height);
+
+    // 화면 크기에 맞춰 형태의 크기와 위치를 계산
+    const visibleHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const visibleWidth = visibleHeight * camera.aspect;
+    shapeScale = Math.min(1, (visibleWidth * 0.84) / (CONFIG.sphereRadius * 2));
+    shapeOffset = width >= 1000 ? visibleWidth * CONFIG.offsetRatio : 0;
+    morphMaterial.uniforms.uFlowWidth.value = (visibleWidth * 1.25) / shapeScale;
+    morphMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+    updateScrollProgress();
   }
   window.addEventListener("resize", resize);
+  resize();
+  smoothProgress = scrollProgress;
 
   function animate() {
     requestAnimationFrame(animate);
-    const t = clock.getElapsedTime();
+    const delta = Math.min(clock.getDelta(), 0.05);
+    // 섹션 1을 벗어났거나 탭이 숨겨지면 렌더링하지 않음
+    if (host.dataset.visible === "false" || document.body.dataset.pageVisibility === "hidden") return;
+
+    elapsed += delta * (reduceMotion ? 0.25 : 1);
+    const follow = 1 - Math.exp(-delta * CONFIG.damping);
+    smoothProgress += (scrollProgress - smoothProgress) * follow;
     pointer.x += (pointer.targetX - pointer.x) * 0.035;
     pointer.y += (pointer.targetY - pointer.y) * 0.035;
 
-    heroObject.rotation.x = 0.35 + Math.sin(t * 0.22) * 0.12 + pointer.y * 0.55;
-    heroObject.rotation.y += 0.0025 + pointer.x * 0.0015;
-    heroObject.rotation.z = -0.25 + pointer.x * 0.35;
-    group.position.x = pointer.x * 0.34;
-    group.position.y = -scrollProgress * 0.45 + pointer.y * 0.25;
-    group.scale.setScalar(1 - scrollProgress * 0.12);
-    particles.rotation.y = t * 0.012;
-    particles.rotation.x = Math.sin(t * 0.08) * 0.025;
+    const stage = ([from, to]) => THREE.MathUtils.clamp((smoothProgress - from) / (to - from), 0, 1);
+    const uniforms = morphMaterial.uniforms;
+    uniforms.uTime.value = elapsed;
+    uniforms.uToSquare.value = stage(CONFIG.toSquare);
+    uniforms.uToFlow.value = stage(CONFIG.toFlow);
+    uniforms.uToSphere.value = stage(CONFIG.toSphere);
+
+    // 플로우일 때는 화면 가운데를 가로지르고, 나머지는 오른쪽에 위치
+    const flowWeight = THREE.MathUtils.smoothstep(uniforms.uToFlow.value, 0, 1)
+      * (1 - THREE.MathUtils.smoothstep(uniforms.uToSphere.value, 0, 1));
+    group.position.x = shapeOffset * (1 - flowWeight) + pointer.x * 0.34;
+    group.position.y = -pointer.y * 0.25;
+    group.rotation.x = pointer.y * 0.45;
+    group.rotation.y = pointer.x * 0.6;
+    group.scale.setScalar(shapeScale);
+
+    particles.rotation.y = elapsed * 0.012;
+    particles.rotation.x = Math.sin(elapsed * 0.08) * 0.025;
 
     camera.position.x += (pointer.x * 0.28 - camera.position.x) * 0.025;
     camera.position.y += (-pointer.y * 0.2 - camera.position.y) * 0.025;

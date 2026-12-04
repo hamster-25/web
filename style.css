@@ -72,15 +72,15 @@ h3{font-size:clamp(26px,3vw,42px);font-weight:500;letter-spacing:-.045em;line-he
 .to-top{position:fixed;z-index:30;right:24px;bottom:24px;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;background:rgba(16,18,22,.82);color:#fff;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .3s,transform .3s,visibility .3s}
 .to-top.is-shown{opacity:1;visibility:visible;transform:none}
 .to-top:hover{background:#2a2e36}
-/* 갤러리 팝업: 상단 X버튼 + 이미지(여백 40px). 이미지 가로 크기는 script.js에서 720~1400px로 계산 */
-.lightbox{--lightbox-padding:40px;--lightbox-bar:56px;padding:0;border:1px solid var(--line);background:#101216;color:#fff;width:fit-content;height:fit-content;max-width:96vw;max-height:94svh;overflow:hidden}
+/* 갤러리 팝업: 이미지(여백 40px) 위에 X버튼을 겹침. 이미지 가로 크기는 script.js에서 720~1400px로 계산 */
+.lightbox{--lightbox-padding:40px;--lightbox-close:72px;padding:0;border:1px solid var(--line);background:#101216;color:#fff;width:fit-content;height:fit-content;max-width:96vw;max-height:94svh;overflow:hidden}
 .lightbox::backdrop{background:rgba(0,0,0,.86)}
-.lightbox-bar{height:var(--lightbox-bar);display:flex;align-items:center;justify-content:flex-end;padding:0 12px;border-bottom:1px solid var(--line)}
-.lightbox-close{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#1b1e24;color:#fff;cursor:pointer}
-.lightbox-close:hover{background:#2a2e36}
-.lightbox-scroll{max-height:calc(94svh - var(--lightbox-bar) - 2px);padding:var(--lightbox-padding);overflow:auto;overscroll-behavior:contain}
+.lightbox-close{position:absolute;z-index:2;top:calc(var(--lightbox-padding) + 16px);right:calc(var(--lightbox-padding) + 24px);width:var(--lightbox-close);height:var(--lightbox-close);padding:0;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.75);border-radius:50%;background:#33363c;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer}
+.lightbox-close svg{width:100%;height:100%;flex:none}
+.lightbox-close:hover{background:#4a4e56}
+.lightbox-scroll{max-height:calc(94svh - 2px);padding:var(--lightbox-padding);overflow:auto;overscroll-behavior:contain}
 .lightbox-image{display:block;margin:0 auto;height:auto}
-.lightbox-message{margin:0;max-width:420px;font-size:13px;line-height:1.8;color:#c5c9d0;text-align:center;overflow-wrap:anywhere}
+.lightbox-message{margin:var(--lightbox-close) 0 0;min-width:240px;max-width:420px;font-size:13px;line-height:1.8;color:#c5c9d0;text-align:center;overflow-wrap:anywhere}
 html.modal-open{overflow:hidden}
 /* PC: 휠 한 번에 한 섹션이 보이도록 화면 높이에 맞춰 크기 조절 (script.js의 stepScroll.media와 같은 조건) */
 @media(min-width:801px) and (hover:hover) and (pointer:fine){
@@ -106,6 +106,7 @@ html.modal-open{overflow:hidden}
  .contact-bottom{margin-top:3svh}
 }
 @media(max-width:800px){
+ .lightbox{--lightbox-close:48px}
  .site-header{height:62px;padding:0 22px}.header-note{display:none}.section{padding:110px 38px 80px 24px}
  .hero-section{padding:0 24px;min-height:650px}.hero-meta,.hero-bottom{left:24px;right:24px}.hero-meta{top:88px}
  .side-nav{right:12px}.section-heading{display:block;margin-bottom:38px}.section-heading>.lorem{margin-top:22px}

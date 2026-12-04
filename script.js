@@ -210,9 +210,8 @@ function fitLightboxImage() {
   if (!lightbox.open || !naturalWidth) return;
   const style = getComputedStyle(lightbox);
   const padding = parseFloat(style.getPropertyValue("--lightbox-padding")) * 2;
-  const bar = parseFloat(style.getPropertyValue("--lightbox-bar"));
   const availableWidth = window.innerWidth * 0.96 - padding - 20; // 20: 테두리와 스크롤바 여유
-  const availableHeight = window.innerHeight * 0.94 - bar - padding - 2;
+  const availableHeight = window.innerHeight * 0.94 - padding - 2;
   const ratio = naturalHeight / naturalWidth;
 
   let width = Math.min(naturalWidth, popupSize.maxWidth);

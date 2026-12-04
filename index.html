@@ -110,15 +110,29 @@
 
       <!-- 06 / VISUAL ARCHIVE
            Place image-01.jpg through image-06.jpg in /assets.
+
+           [이미지 추가하는 방법]
+           1. assets 폴더에 이미지를 넣습니다. 예: image-07.jpg
+           2. 아래 블록을 복사해, 마지막 figure 다음 줄(masonry-grid 안)에 붙여넣습니다.
+           3. 파일명, alt 설명, 제목, 연도를 바꿉니다.
+
+           <figure class="archive-item">
+             <div class="archive-placeholder">
+               <img src="assets/image-07.jpg" alt="프로젝트 이미지 07" style="width:100%;height:100%;object-fit:cover;">
+             </div>
+             <figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption>
+           </figure>
+
+           썸네일 크기(4:3)와 클릭 팝업은 자동으로 적용됩니다.
       -->
       <section class="section archive-section" id="section-06" data-section="06">
         <div class="section-heading"><div><p class="eyebrow">06 / VISUAL ARCHIVE</p><h2>간략한 타이틀을 입력해주세요.</h2></div><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>Ut enim ad minim veniam, quis nostrud exercitation.</p></div>
         <div class="masonry-grid">
-          <figure class="archive-item tall"><div class="archive-placeholder tone-one"><img src="assets/image-01.jpg" alt="프로젝트 이미지 01" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-one"><img src="assets/image-01.jpg" alt="프로젝트 이미지 01" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
           <figure class="archive-item"><div class="archive-placeholder tone-two"><img src="assets/image-02.jpg" alt="프로젝트 이미지 02" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
-          <figure class="archive-item wide"><div class="archive-placeholder tone-three"><img src="assets/image-03.jpg" alt="프로젝트 이미지 03" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-three"><img src="assets/image-03.jpg" alt="프로젝트 이미지 03" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
           <figure class="archive-item"><div class="archive-placeholder tone-four"><img src="assets/image-04.jpg" alt="프로젝트 이미지 04" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
-          <figure class="archive-item tall"><div class="archive-placeholder tone-five"><img src="assets/image-05.jpg" alt="프로젝트 이미지 05" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-five"><img src="assets/image-05.jpg" alt="프로젝트 이미지 05" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
           <figure class="archive-item"><div class="archive-placeholder tone-six"><img src="assets/image-06.jpg" alt="프로젝트 이미지 06" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
         </div>
       </section>
@@ -130,6 +144,18 @@
       </section>
     </main>
   </div>
+
+  <!-- 우측 하단 맨 위로 버튼 -->
+  <button class="to-top" type="button" aria-label="맨 위로 이동">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <!-- 갤러리 이미지 팝업 -->
+  <dialog class="lightbox" aria-label="이미지 크게 보기">
+    <button class="lightbox-close" type="button" aria-label="닫기">✕</button>
+    <div class="lightbox-scroll" tabindex="0"><img class="lightbox-image" alt=""></div>
+  </dialog>
+
   <script type="module" src="three-scene.js"></script>
   <script src="script.js" defer></script>
 </body>

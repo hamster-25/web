@@ -55,7 +55,10 @@
         <div class="hero-bottom"><span>FIG. 01 — DIGITAL FORM STUDY</span><span>MOVE YOUR CURSOR</span></div>
       </section>
 
-      <!-- 02 / SHORT FILMS -->
+      <!-- 02 / SHORT FILMS
+           Replace YOUTUBE_VIDEO_ID_01~03 with the IDs from each YouTube video URL.
+           Example: youtube.com/shorts/VIDEO_ID -> use only VIDEO_ID.
+      -->
       <section class="section shorts-section" id="section-02" data-section="02">
         <div class="section-heading">
           <div><p class="eyebrow">02 / SELECTED MOTION</p><h2>간략한 타이틀을 입력해주세요.</h2></div>
@@ -64,9 +67,9 @@
             Ut enim ad minim veniam, quis nostrud exercitation.</p>
         </div>
         <div class="shorts-grid">
-          <article class="short-card"><div class="short-media"><video controls muted playsinline loop poster=""><source src="assets/short-01.mp4" type="video/mp4"></video><span class="media-index">01</span><span class="media-placeholder">SHORT VIDEO 01<br><small>assets/short-01.mp4</small></span></div><div class="media-caption"><span>PROJECT TITLE</span><span>00:15</span></div></article>
-          <article class="short-card"><div class="short-media"><video controls muted playsinline loop poster=""><source src="assets/short-02.mp4" type="video/mp4"></video><span class="media-index">02</span><span class="media-placeholder">SHORT VIDEO 02<br><small>assets/short-02.mp4</small></span></div><div class="media-caption"><span>PROJECT TITLE</span><span>00:15</span></div></article>
-          <article class="short-card"><div class="short-media"><video controls muted playsinline loop poster=""><source src="assets/short-03.mp4" type="video/mp4"></video><span class="media-index">03</span><span class="media-placeholder">SHORT VIDEO 03<br><small>assets/short-03.mp4</small></span></div><div class="media-caption"><span>PROJECT TITLE</span><span>00:15</span></div></article>
+          <article class="short-card"><div class="short-media"><iframe src="https://www.youtube-nocookie.com/embed/YOUTUBE_VIDEO_ID_01?playsinline=1&rel=0" title="Short video 01" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe><span class="media-index">01</span></div><div class="media-caption"><span>PROJECT TITLE</span><span>00:15</span></div></article>
+          <article class="short-card"><div class="short-media"><iframe src="https://www.youtube-nocookie.com/embed/YOUTUBE_VIDEO_ID_02?playsinline=1&rel=0" title="Short video 02" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe><span class="media-index">02</span></div><div class="media-caption"><span>PROJECT TITLE</span><span>00:15</span></div></article>
+          <article class="short-card"><div class="short-media"><iframe src="https://www.youtube-nocookie.com/embed/YOUTUBE_VIDEO_ID_03?playsinline=1&rel=0" title="Short video 03" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe><span class="media-index">03</span></div><div class="media-caption"><span>PROJECT TITLE</span><span>00:15</span></div></article>
         </div>
       </section>
 
@@ -74,7 +77,7 @@
       <section class="section profile-section" id="section-03" data-section="03">
         <div class="section-heading"><div><p class="eyebrow">03 / PROFILE</p><h2>간략한 타이틀을 입력해주세요.</h2></div></div>
         <div class="profile-layout">
-          <div class="profile-image"><span>PROFILE IMAGE</span><small>ADD YOUR IMAGE</small></div>
+          <div class="profile-image"><img src="assets/profile.jpg" alt="프로필 이미지" style="width:100%;height:100%;object-fit:cover;"></div>
           <div class="profile-content">
             <p class="eyebrow">HELLO, I'M YOUR NAME</p>
             <h3>간략한 타이틀을<br>입력해주세요.</h3>
@@ -97,22 +100,26 @@
         </div>
       </section>
 
-      <!-- 05 / MAIN FILM -->
+      <!-- 05 / MAIN FILM
+           Replace YOUTUBE_FEATURED_VIDEO_ID with the YouTube video ID.
+      -->
       <section class="section film-section" id="section-05" data-section="05">
         <div class="section-heading"><div><p class="eyebrow">05 / FEATURED FILM</p><h2>간략한 타이틀을 입력해주세요.</h2></div><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>Ut enim ad minim veniam, quis nostrud exercitation.</p></div>
-        <div class="film-frame"><video controls playsinline preload="metadata"><source src="assets/featured-film-1920x1080.mp4" type="video/mp4"></video><div class="film-placeholder"><span>FEATURED VIDEO</span><small>1920 × 1080 / 16:9<br>assets/featured-film-1920x1080.mp4</small></div><span class="film-label">PLAY FEATURED PROJECT ↗</span></div>
+        <div class="film-frame"><iframe src="https://www.youtube-nocookie.com/embed/YOUTUBE_FEATURED_VIDEO_ID?rel=0" title="Featured portfolio film" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe><span class="film-label">PLAY FEATURED PROJECT ↗</span></div>
       </section>
 
-      <!-- 06 / VISUAL ARCHIVE -->
+      <!-- 06 / VISUAL ARCHIVE
+           Place image-01.jpg through image-06.jpg in /assets.
+      -->
       <section class="section archive-section" id="section-06" data-section="06">
         <div class="section-heading"><div><p class="eyebrow">06 / VISUAL ARCHIVE</p><h2>간략한 타이틀을 입력해주세요.</h2></div><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>Ut enim ad minim veniam, quis nostrud exercitation.</p></div>
         <div class="masonry-grid">
-          <figure class="archive-item tall"><div class="archive-placeholder tone-one">IMAGE 01</div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
-          <figure class="archive-item"><div class="archive-placeholder tone-two">IMAGE 02</div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
-          <figure class="archive-item wide"><div class="archive-placeholder tone-three">IMAGE 03</div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
-          <figure class="archive-item"><div class="archive-placeholder tone-four">IMAGE 04</div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
-          <figure class="archive-item tall"><div class="archive-placeholder tone-five">IMAGE 05</div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
-          <figure class="archive-item"><div class="archive-placeholder tone-six">IMAGE 06</div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item tall"><div class="archive-placeholder tone-one"><img src="assets/image-01.jpg" alt="프로젝트 이미지 01" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-two"><img src="assets/image-02.jpg" alt="프로젝트 이미지 02" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item wide"><div class="archive-placeholder tone-three"><img src="assets/image-03.jpg" alt="프로젝트 이미지 03" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-four"><img src="assets/image-04.jpg" alt="프로젝트 이미지 04" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item tall"><div class="archive-placeholder tone-five"><img src="assets/image-05.jpg" alt="프로젝트 이미지 05" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-six"><img src="assets/image-06.jpg" alt="프로젝트 이미지 06" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
         </div>
       </section>
 

@@ -2,8 +2,8 @@ import * as THREE from "three";
 
 // 섹션 1 파티클 설정: 모양이나 속도는 여기 값만 바꾸면 됩니다.
 const CONFIG = {
-  count: 14000,          // 형태를 만드는 입자 수 (데스크톱)
-  mobileCount: 7000,     // 형태를 만드는 입자 수 (화면 폭 700px 미만)
+  count: 10000,          // 형태를 만드는 입자 수 (데스크톱)
+  mobileCount: 5000,     // 형태를 만드는 입자 수 (화면 폭 700px 미만)
   sphereRadius: 1.85,
   cubeSize: 2.4,         // 큐브 한 변의 길이
   cubeEdgeRatio: 0.25,   // 모서리 선에 모으는 입자 비율 (클수록 윤곽이 또렷함)

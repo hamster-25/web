@@ -16,8 +16,7 @@ h1 span{color:#aeb4bd}
 h2{font-size:clamp(36px,5.2vw,76px);line-height:1.02;letter-spacing:-.055em;font-weight:500;margin:0}
 h3{font-size:clamp(26px,3vw,42px);font-weight:500;letter-spacing:-.045em;line-height:1.1}
 .lorem{font-size:12px;line-height:1.9;color:#9da2aa;letter-spacing:.01em}
-.hero-section{height:450svh;padding:0}
-.hero-sticky{position:sticky;top:0;height:100svh;min-height:560px;padding:0 9vw;display:flex;align-items:center;overflow:hidden}
+.hero-section{height:100svh;min-height:700px;padding:0 9vw;display:flex;align-items:center;overflow:hidden}
 .webgl-container{position:absolute;inset:0;z-index:0}
 .webgl-container canvas{display:block;width:100%;height:100%}
 .hero-copy{position:relative;z-index:2;pointer-events:none;max-width:780px;margin-top:45px}
@@ -68,7 +67,7 @@ h3{font-size:clamp(26px,3vw,42px);font-weight:500;letter-spacing:-.045em;line-he
 .copyright{font-size:8px;color:#747b85;letter-spacing:.1em;white-space:nowrap;margin:0}
 @media(max-width:800px){
  .site-header{height:62px;padding:0 22px}.header-note{display:none}.section{padding:110px 24px 80px}
- .hero-section{padding:0;height:380svh}.hero-sticky{padding:0 24px}.hero-meta,.hero-bottom{left:24px;right:24px}.hero-meta{top:88px}
+ .hero-section{padding:0 24px;min-height:650px}.hero-meta,.hero-bottom{left:24px;right:24px}.hero-meta{top:88px}
  .side-nav{right:12px}.section-heading{display:block;margin-bottom:38px}.section-heading>.lorem{margin-top:22px}
  .shorts-grid{gap:10px}.media-caption{font-size:8px}.profile-layout{grid-template-columns:1fr;gap:36px}.profile-image{max-width:440px}
  .quad-item{padding:22px;min-height:280px}.quad-item h3{margin-top:38px}

@@ -14,11 +14,8 @@ const CONFIG = {
   colorBackground: 0xe0c04a, // 주변 배경 입자
   offsetRatio: 0.21,    // 넓은 화면에서 구체·사각형을 오른쪽으로 보내는 비율
   flowSpeed: 0.035,      // 리본이 흐르는 속도
-  damping: 5,            // 클수록 스크롤을 빠르게 따라옴
-  // 스크롤 진행률(0~1) 중 형태가 바뀌는 구간. 구간 사이에서는 형태를 유지합니다.
-  toSquare: [0.10, 0.32],
-  toFlow: [0.42, 0.62],
-  toSphere: [0.74, 0.92]
+  interval: 10,          // 다음 형태로 바뀌는 주기(초)
+  transition: 3          // 주기 중 변형에 쓰는 시간(초). 나머지는 형태 유지
 };
 
 // 구체: 입자를 고르게 분포 (위에서 아래 순서)
@@ -180,8 +177,6 @@ const fragmentShader = /* glsl */ `
 
 const host = document.querySelector("#webgl-container");
 if (host) {
-  const heroSection = host.closest(".hero-section");
-  const heroSticky = host.parentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const scene = new THREE.Scene();
@@ -252,8 +247,7 @@ if (host) {
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
   const clock = new THREE.Clock();
   let elapsed = 0;
-  let scrollProgress = 0;
-  let smoothProgress = 0;
+  let cycleTime = 0;
   let shapeOffset = 0;
   let shapeScale = 1;
 
@@ -261,14 +255,6 @@ if (host) {
     pointer.targetX = (event.clientX / window.innerWidth - 0.5) * 0.7;
     pointer.targetY = (event.clientY / window.innerHeight - 0.5) * 0.45;
   }, { passive: true });
-
-  // 섹션 1 안에서 화면이 고정된 동안의 스크롤 진행률 (0~1)
-  function updateScrollProgress() {
-    const distance = heroSection.offsetHeight - heroSticky.offsetHeight;
-    const scrolled = -heroSection.getBoundingClientRect().top;
-    scrollProgress = distance > 0 ? THREE.MathUtils.clamp(scrolled / distance, 0, 1) : 0;
-  }
-  window.addEventListener("scroll", updateScrollProgress, { passive: true });
 
   function resize() {
     const width = host.clientWidth || window.innerWidth;
@@ -286,30 +272,34 @@ if (host) {
     shapeOffset = width >= 1000 ? visibleWidth * CONFIG.offsetRatio : 0;
     morphMaterial.uniforms.uFlowWidth.value = (visibleWidth * 1.25) / shapeScale;
     morphMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio();
-    updateScrollProgress();
   }
   window.addEventListener("resize", resize);
   resize();
-  smoothProgress = scrollProgress;
 
   function animate() {
     requestAnimationFrame(animate);
-    const delta = Math.min(clock.getDelta(), 0.05);
+    const frameTime = clock.getDelta();
+    const delta = Math.min(frameTime, 0.05);
     // 섹션 1을 벗어났거나 탭이 숨겨지면 렌더링하지 않음
     if (host.dataset.visible === "false" || document.body.dataset.pageVisibility === "hidden") return;
 
     elapsed += delta * (reduceMotion ? 0.25 : 1);
-    const follow = 1 - Math.exp(-delta * CONFIG.damping);
-    smoothProgress += (scrollProgress - smoothProgress) * follow;
+    // 느린 기기에서도 주기가 늘어지지 않도록 실제 경과 시간을 사용
+    cycleTime += Math.min(frameTime, 0.5);
     pointer.x += (pointer.targetX - pointer.x) * 0.035;
     pointer.y += (pointer.targetY - pointer.y) * 0.035;
 
-    const stage = ([from, to]) => THREE.MathUtils.clamp((smoothProgress - from) / (to - from), 0, 1);
+    // 0: 구체→사각형, 1: 사각형→플로우, 2: 플로우→구체
+    const step = Math.floor(cycleTime / CONFIG.interval) % 3;
+    const holdTime = CONFIG.interval - CONFIG.transition;
+    const progress = THREE.MathUtils.clamp(((cycleTime % CONFIG.interval) - holdTime) / CONFIG.transition, 0, 1);
+    const stage = (index) => (step > index ? 1 : step === index ? progress : 0);
+
     const uniforms = morphMaterial.uniforms;
     uniforms.uTime.value = elapsed;
-    uniforms.uToSquare.value = stage(CONFIG.toSquare);
-    uniforms.uToFlow.value = stage(CONFIG.toFlow);
-    uniforms.uToSphere.value = stage(CONFIG.toSphere);
+    uniforms.uToSquare.value = stage(0);
+    uniforms.uToFlow.value = stage(1);
+    uniforms.uToSphere.value = stage(2);
 
     // 플로우일 때는 화면 가운데를 가로지르고, 나머지는 오른쪽에 위치
     const flowWeight = THREE.MathUtils.smoothstep(uniforms.uToFlow.value, 0, 1)

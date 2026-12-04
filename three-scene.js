@@ -2,8 +2,8 @@ import * as THREE from "three";
 
 // 섹션 1 파티클 설정: 모양이나 속도는 여기 값만 바꾸면 됩니다.
 const CONFIG = {
-  count: 14000,          // 형태를 만드는 입자 수 (데스크톱)
-  mobileCount: 7000,     // 형태를 만드는 입자 수 (화면 폭 700px 미만)
+  count: 10000,          // 형태를 만드는 입자 수 (데스크톱)
+  mobileCount: 5000,     // 형태를 만드는 입자 수 (화면 폭 700px 미만)
   sphereRadius: 1.85,
   squareSize: 3.5,
   pointSize: 2.4,        // 입자 크기(px)
@@ -14,7 +14,7 @@ const CONFIG = {
   colorBackground: 0xe0c04a, // 주변 배경 입자
   offsetRatio: 0.21,    // 넓은 화면에서 구체·사각형을 오른쪽으로 보내는 비율
   flowSpeed: 0.035,      // 리본이 흐르는 속도
-  interval: 10,          // 다음 형태로 바뀌는 주기(초)
+  interval: 5,          // 다음 형태로 바뀌는 주기(초)
   transition: 3          // 주기 중 변형에 쓰는 시간(초). 나머지는 형태 유지
 };
 

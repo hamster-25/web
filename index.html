@@ -152,8 +152,11 @@
 
   <!-- 갤러리 이미지 팝업 -->
   <dialog class="lightbox" aria-label="이미지 크게 보기">
-    <button class="lightbox-close" type="button" aria-label="닫기">✕</button>
-    <div class="lightbox-scroll" tabindex="0"><img class="lightbox-image" alt=""></div>
+    <div class="lightbox-bar"><button class="lightbox-close" type="button" aria-label="닫기">✕</button></div>
+    <div class="lightbox-scroll" tabindex="0">
+      <img class="lightbox-image" alt="">
+      <p class="lightbox-message" hidden></p>
+    </div>
   </dialog>
 
   <script type="module" src="three-scene.js"></script>

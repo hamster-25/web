@@ -34,8 +34,6 @@ h3{font-size:clamp(26px,3vw,42px);font-weight:500;letter-spacing:-.045em;line-he
 .shorts-section,.profile-section,.skills-section,.film-section,.archive-section{background:var(--bg)}
 .shorts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .short-card{min-width:0}.short-media{position:relative;aspect-ratio:9/16;background:#171a20;overflow:hidden}
-/* PC에서는 쇼츠 한 편이 화면 높이 안에 들어오도록 전체 폭을 제한 */
-@media(min-width:801px){.shorts-grid{max-width:max(720px,calc((100svh - 180px) * 27 / 16 + 36px));margin-inline:auto}}
 .media-index{position:absolute;z-index:3;top:16px;left:16px;font-size:10px}
 .media-caption{display:flex;justify-content:space-between;padding-top:14px;font-size:9px;letter-spacing:.13em;color:#aeb4bd}
 .profile-layout{display:grid;grid-template-columns:minmax(260px,.8fr) 1.2fr;gap:9vw;align-items:center}
@@ -74,14 +72,39 @@ h3{font-size:clamp(26px,3vw,42px);font-weight:500;letter-spacing:-.045em;line-he
 .to-top{position:fixed;z-index:30;right:24px;bottom:24px;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;background:rgba(16,18,22,.82);color:#fff;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .3s,transform .3s,visibility .3s}
 .to-top.is-shown{opacity:1;visibility:visible;transform:none}
 .to-top:hover{background:#2a2e36}
-/* 갤러리 팝업: 이미지 크기에 맞춰 창 크기가 정해짐 */
-.lightbox{padding:0;border:1px solid var(--line);background:#101216;color:#fff;width:fit-content;height:fit-content;min-width:200px;max-width:92vw;max-height:90svh;overflow:hidden}
+/* 갤러리 팝업: 상단 X버튼 + 이미지(여백 40px). 이미지 가로 크기는 script.js에서 720~1400px로 계산 */
+.lightbox{--lightbox-padding:40px;--lightbox-bar:56px;padding:0;border:1px solid var(--line);background:#101216;color:#fff;width:fit-content;height:fit-content;max-width:96vw;max-height:94svh;overflow:hidden}
 .lightbox::backdrop{background:rgba(0,0,0,.86)}
-.lightbox-scroll{max-height:calc(90svh - 2px);overflow:auto;overscroll-behavior:contain;text-align:center}
-.lightbox-image{display:block;margin:0 auto;width:auto;height:auto;max-width:calc(92vw - 2px);max-height:calc(90svh - 2px)}
-.lightbox.is-long .lightbox-image{max-width:min(900px,calc(92vw - 2px));max-height:none}
-.lightbox-close{position:absolute;z-index:2;top:10px;right:10px;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:rgba(8,9,11,.75);color:#fff;cursor:pointer}
+.lightbox-bar{height:var(--lightbox-bar);display:flex;align-items:center;justify-content:flex-end;padding:0 12px;border-bottom:1px solid var(--line)}
+.lightbox-close{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#1b1e24;color:#fff;cursor:pointer}
+.lightbox-close:hover{background:#2a2e36}
+.lightbox-scroll{max-height:calc(94svh - var(--lightbox-bar) - 2px);padding:var(--lightbox-padding);overflow:auto;overscroll-behavior:contain}
+.lightbox-image{display:block;margin:0 auto;height:auto}
+.lightbox-message{margin:0;max-width:420px;font-size:13px;line-height:1.8;color:#c5c9d0;text-align:center;overflow-wrap:anywhere}
 html.modal-open{overflow:hidden}
+/* PC: 휠 한 번에 한 섹션이 보이도록 화면 높이에 맞춰 크기 조절 (script.js의 stepScroll.media와 같은 조건) */
+@media(min-width:801px) and (hover:hover) and (pointer:fine){
+ .section:not(.hero-section){display:flex;flex-direction:column;justify-content:center;padding-top:96px;padding-bottom:36px}
+ .section.contact-section{justify-content:space-between}
+ .hero-section{min-height:560px}
+ .section h2{font-size:min(5.2vw,6.8svh,76px)}
+ .section-heading{margin-bottom:3.5svh}
+ .section-heading>div{flex:1}
+ .section-heading .eyebrow{margin-bottom:1.6svh}
+ .section-heading>.lorem{line-height:1.7}
+ .shorts-grid,.masonry-grid,.film-frame{width:100%;margin-inline:auto}
+ .shorts-grid{max-width:calc((100svh - 330px) * 27 / 16 + 36px)}
+ .masonry-grid{max-width:calc((100svh - 390px) * 2 + 36px);gap:18px}
+ .film-frame{max-width:calc((100svh - 320px) * 16 / 9)}
+ .profile-layout{grid-template-columns:auto 1fr}
+ .profile-image{width:min(32vw,calc((100svh - 320px) * 4 / 5))}
+ .quad-item{min-height:0;padding:2.6svh 2.4vw}
+ .quad-item h3{font-size:min(2.5vw,3.8svh,34px);margin:1.8svh 0 1.2svh}
+ .quad-item .lorem{margin-bottom:1.6svh;line-height:1.7}
+ .contact-main h2{font-size:min(9vw,13svh,132px);margin-bottom:3svh}
+ .contact-main>.lorem{margin-bottom:3svh}
+ .contact-bottom{margin-top:3svh}
+}
 @media(max-width:800px){
  .site-header{height:62px;padding:0 22px}.header-note{display:none}.section{padding:110px 38px 80px 24px}
  .hero-section{padding:0 24px;min-height:650px}.hero-meta,.hero-bottom{left:24px;right:24px}.hero-meta{top:88px}

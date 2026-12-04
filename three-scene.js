@@ -14,8 +14,8 @@ const CONFIG = {
   colorBackground: 0xe0c04a, // 주변 배경 입자
   offsetRatio: 0.21,    // 넓은 화면에서 구체·사각형을 오른쪽으로 보내는 비율
   flowSpeed: 0.035,      // 리본이 흐르는 속도
-  interval: 10,          // 다음 형태로 바뀌는 주기(초)
-  transition: 3          // 주기 중 변형에 쓰는 시간(초). 나머지는 형태 유지
+  interval: 4,           // 다음 형태로 바뀌는 주기(초)
+  transition: 1.5        // 주기 중 변형에 쓰는 시간(초). 나머지는 형태 유지
 };
 
 // 구체: 입자를 고르게 분포 (위에서 아래 순서)

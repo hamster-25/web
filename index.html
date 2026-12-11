@@ -19,28 +19,33 @@
   </script>
 
   <style>
-    /* 우측 섹션 설명 영역의 가로 폭 확장 */
+    /* 섹션 제목은 한 줄, 설명은 오른쪽 끝에 배치 */
     .section-heading {
       display: grid;
-      grid-template-columns: minmax(0, 40%) minmax(0, 58%);
-      justify-content: space-between;
+      grid-template-columns: max-content minmax(0, 1fr);
       align-items: end;
-      column-gap: 2%;
+      justify-content: space-between;
+      column-gap: clamp(40px, 7vw, 120px);
     }
 
     .section-heading > div {
       min-width: 0;
     }
 
-    .section-heading > p.lorem {
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      justify-self: end;
-      margin-left: auto;
+    .section-heading h2 {
+      white-space: nowrap;
     }
 
-    @media (max-width: 768px) {
+    .section-heading > p.lorem {
+      width: min(100%, 58%);
+      max-width: 58%;
+      min-width: 360px;
+      justify-self: end;
+      margin: 0;
+      text-align: left;
+    }
+
+    @media (max-width: 900px) {
       .section-heading {
         display: flex;
         flex-direction: column;
@@ -48,13 +53,19 @@
         gap: 18px;
       }
 
+      .section-heading h2 {
+        white-space: normal;
+      }
+
       .section-heading > p.lorem {
         width: 100%;
         max-width: 100%;
-        margin-left: 0;
+        min-width: 0;
+        margin: 0;
+        text-align: left;
       }
     }
-  </style>
+    </style>
 
 </head>
 <body>

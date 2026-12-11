@@ -20,27 +20,38 @@
 
   <style>
     /* 우측 섹션 설명 영역의 가로 폭 확장 */
-    .section-heading > p.lorem {
-      flex: 0 1 58%;
-      width: 58%;
-      max-width: 58%;
-      min-width: 0;
+    .section-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 40%) minmax(0, 58%);
+      justify-content: space-between;
+      align-items: end;
+      column-gap: 2%;
     }
 
     .section-heading > div {
-      flex: 0 1 42%;
       min-width: 0;
     }
 
+    .section-heading > p.lorem {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      justify-self: end;
+      margin-left: auto;
+    }
+
     @media (max-width: 768px) {
-      .section-heading > p.lorem {
-        flex: 1 1 100%;
-        width: 100%;
-        max-width: 100%;
+      .section-heading {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
       }
 
-      .section-heading > div {
-        flex: 1 1 100%;
+      .section-heading > p.lorem {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
       }
     }
   </style>

@@ -17,56 +17,6 @@
       }
     }
   </script>
-
-  <style>
-    /* 섹션 제목은 한 줄, 설명은 오른쪽 끝에 배치 */
-    .section-heading {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
-      align-items: end;
-      justify-content: space-between;
-      column-gap: clamp(40px, 7vw, 120px);
-    }
-
-    .section-heading > div {
-      min-width: 0;
-    }
-
-    .section-heading h2 {
-      white-space: nowrap;
-    }
-
-    .section-heading > p.lorem {
-      width: min(100%, 58%);
-      max-width: 58%;
-      min-width: 360px;
-      justify-self: end;
-      margin: 0;
-      text-align: left;
-    }
-
-    @media (max-width: 900px) {
-      .section-heading {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 18px;
-      }
-
-      .section-heading h2 {
-        white-space: normal;
-      }
-
-      .section-heading > p.lorem {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        margin: 0;
-        text-align: left;
-      }
-    }
-    </style>
-
 </head>
 <body>
   <div class="site-shell">
@@ -153,7 +103,7 @@
            Replace YOUTUBE_FEATURED_VIDEO_ID with the YouTube video ID.
       -->
       <section class="section film-section" id="section-05" data-section="05">
-        <div class="section-heading"><div><p class="eyebrow">05 / MAIN PROJECT</p><h2>HOMIK</h2></div><p class="lorem">3D 모델링과 시각적 연출을 바탕으로 완성한 대표 영상 프로젝트입니다.오브젝트의 형태와 재질, 공간의 깊이감을<br> 활용해 하나의 장면을 구성하고, 카메라 움직임과 조명 연출을 통해 시각적인 몰입감을 전달합니다.</p></div>
+        <div class="section-heading"><div><p class="eyebrow">05 / MAIN PROJECT</p><h2>HOMIK</h2></div><p class="lorem">3D 모델링과 시각적 연출을 바탕으로 완성한 대표 영상 프로젝트입니다.<br>오브젝트의 형태와 재질, 공간의 깊이감을 활용해 하나의 장면을 구성하고, 카메라 움직임과 조명 연출을 통해 시각적인 몰입감을 전달합니다.</p></div>
         <div class="film-frame"><iframe src="https://www.youtube.com/embed/gaTYZAtsCXU" title="Featured portfolio film" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe><span class="film-label">PLAY PROJECT ↗</span></div>
       </section>
 
@@ -175,7 +125,7 @@
            썸네일 크기(4:3)와 클릭 팝업은 자동으로 적용됩니다.
       -->
       <section class="section archive-section" id="section-06" data-section="06">
-        <div class="section-heading"><div><p class="eyebrow">06 / VISUAL ARCHIVE</p><h2>VISUAL EXPLORATION</h2></div><p class="lorem">다양한 프로젝트와 실험을 통해 발전시킨 시각적 결과물을 모았습니다.3D 오브젝트와 캐릭터 디자인,<br>그래픽, 브랜딩, 공간 연출 등 서로 다른 분야에서 발견한 아이디어와 표현 방식을 기록합니다.</p></div>
+        <div class="section-heading"><div><p class="eyebrow">06 / VISUAL ARCHIVE</p><h2>VISUAL EXPLORATION</h2></div><p class="lorem">다양한 프로젝트와 실험을 통해 발전시킨 시각적 결과물을 모았습니다.<br>3D 오브젝트와 캐릭터 디자인, 그래픽, 브랜딩, 공간 연출 등 서로 다른 분야에서 발견한 아이디어와 표현 방식을 기록합니다.</p></div>
         <div class="masonry-grid">
           <figure class="archive-item"><div class="archive-placeholder tone-one"><img src="assets/Untitled.png" alt="CHESS 3D DESIGN" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / CHESS</span><span>2026</span></figcaption></figure>
           <figure class="archive-item"><div class="archive-placeholder tone-two"><img src="assets/Untitled3.png" alt="3D OBJECT DESIGN" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / CHESS MODELING</span><span>2026</span></figcaption></figure>

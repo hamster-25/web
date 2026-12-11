@@ -1676,8 +1676,8 @@ const SHAPE_DATA = {
 
 // 섹션 1 파티클 설정: 모양이나 속도는 여기 값만 바꾸면 됩니다.
 const CONFIG = {
-  count: 8000,          // 형태를 만드는 입자 수 (데스크톱)
-  mobileCount: 4000,     // 형태를 만드는 입자 수 (화면 폭 700px 미만)
+  count: 12000,          // 형태를 만드는 입자 수 (데스크톱)
+  mobileCount: 6000,     // 형태를 만드는 입자 수 (화면 폭 700px 미만)
   modelRadius: 1.9,      // 화면 폭에 맞춰 크기를 줄일 때 쓰는 모델의 기준 가로 반지름
   cubeSize: 2.4,         // 큐브 한 변의 길이
   cubeEdgeRatio: 0.25,   // 모서리 선에 모으는 입자 비율 (클수록 윤곽이 또렷함)
@@ -1694,7 +1694,7 @@ const CONFIG = {
   colorBackground: 0xe0c04a, // 주변 배경 입자
   offsetRatio: 0.21,    // 넓은 화면에서 구체·큐브를 오른쪽으로 보내는 비율
   flowSpeed: 0.035,      // 리본이 흐르는 속도
-  interval: 4,           // 다음 형태로 바뀌는 주기(초)
+  interval: 3,           // 다음 형태로 바뀌는 주기(초)
   transition: 1.5        // 주기 중 변형에 쓰는 시간(초). 나머지는 형태 유지
 };
 

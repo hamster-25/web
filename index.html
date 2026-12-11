@@ -17,6 +17,34 @@
       }
     }
   </script>
+
+  <style>
+    /* 우측 섹션 설명 영역의 가로 폭 확장 */
+    .section-heading > p.lorem {
+      flex: 0 1 58%;
+      width: 58%;
+      max-width: 58%;
+      min-width: 0;
+    }
+
+    .section-heading > div {
+      flex: 0 1 42%;
+      min-width: 0;
+    }
+
+    @media (max-width: 768px) {
+      .section-heading > p.lorem {
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .section-heading > div {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+
 </head>
 <body>
   <div class="site-shell">

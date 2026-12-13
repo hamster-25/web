@@ -199,25 +199,22 @@ toTopButton.addEventListener("click", () => animateTo(0));
 const lightboxImage = lightbox.querySelector(".lightbox-image");
 const lightboxScroll = lightbox.querySelector(".lightbox-scroll");
 const lightboxMessage = lightbox.querySelector(".lightbox-message");
-const popupSize = {
-  minWidth: 720,   // 이미지 최소 가로(px). 화면이 더 좁으면 화면에 맞춤
-  maxWidth: 1400,  // 이미지 최대 가로(px)
-  longRatio: 1.8   // 세로가 가로의 이 배수보다 길면 높이에 맞추지 않고 스크롤해서 보기
-};
-
+// 팝업 이미지 가로는 1200px 고정(style.css의 --popup-width). 세로는 --popup-height(800px) 안에서 스크롤로 봄.
+// 화면이 1200px보다 좁을 때만 화면 폭에 맞춰 줄어듦
 function fitLightboxImage() {
-  const { naturalWidth, naturalHeight } = lightboxImage;
-  if (!lightbox.open || !naturalWidth) return;
+  if (!lightbox.open || !lightboxImage.naturalWidth) return;
   const style = getComputedStyle(lightbox);
   const padding = parseFloat(style.getPropertyValue("--lightbox-padding")) * 2;
+  const popupWidth = parseFloat(style.getPropertyValue("--popup-width")) || 1200;
   const availableWidth = window.innerWidth * 0.96 - padding - 20; // 20: 테두리와 스크롤바 여유
-  const availableHeight = window.innerHeight * 0.94 - padding - 2;
-  const ratio = naturalHeight / naturalWidth;
+  lightboxImage.style.width = `${Math.floor(Math.min(popupWidth, availableWidth))}px`;
+}
 
-  let width = Math.min(naturalWidth, popupSize.maxWidth);
-  if (ratio <= popupSize.longRatio) width = Math.min(width, availableHeight / ratio);
-  width = Math.max(width, popupSize.minWidth);
-  lightboxImage.style.width = `${Math.floor(Math.min(width, availableWidth))}px`;
+// 썸네일 경로(thumbnail/파일)를 내부 이미지 경로(img/파일)로 변환. data-full이 있으면 그 경로를 우선 사용
+function getFullImageSrc(image) {
+  if (image.dataset.full) return image.dataset.full;
+  const src = image.getAttribute("src");
+  return src.replace(/(^|\/)thumbnail\//, "$1img/");
 }
 
 lightboxImage.addEventListener("load", () => {
@@ -240,7 +237,7 @@ function openLightbox(image) {
   lightboxImage.alt = image.alt;
   document.documentElement.classList.add("modal-open");
   lightbox.showModal();
-  lightboxImage.src = image.getAttribute("src");
+  lightboxImage.src = getFullImageSrc(image);
   lightboxScroll.scrollTop = 0;
 }
 

@@ -72,15 +72,15 @@ h3{font-size:clamp(26px,3vw,42px);font-weight:500;letter-spacing:-.045em;line-he
 .to-top{position:fixed;z-index:30;right:24px;bottom:24px;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;background:rgba(16,18,22,.82);color:#fff;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .3s,transform .3s,visibility .3s}
 .to-top.is-shown{opacity:1;visibility:visible;transform:none}
 .to-top:hover{background:#2a2e36}
-/* 갤러리 팝업: 이미지(여백 40px) 위에 X버튼을 겹침. 이미지 가로 1200px, 보이는 세로 800px 고정(더 긴 이미지는 스크롤). 크기는 아래 두 변수만 바꾸면 됨 */
-.lightbox{--popup-width:1200px;--popup-height:800px;--lightbox-padding:40px;--lightbox-close:72px;padding:0;border:1px solid var(--line);background:#101216;color:#fff;width:fit-content;height:fit-content;max-width:96vw;max-height:94svh;overflow:hidden}
+/* 갤러리 팝업: 이미지(여백 40px) 위에 X버튼을 겹침. 이미지 가로 크기는 script.js에서 720~1400px로 계산 */
+.lightbox{--lightbox-padding:40px;--lightbox-close:72px;padding:0;border:1px solid var(--line);background:#101216;color:#fff;width:fit-content;height:fit-content;max-width:96vw;max-height:94svh;overflow:hidden}
 .lightbox::backdrop{background:rgba(0,0,0,.86)}
 .lightbox-close{position:absolute;z-index:2;top:calc(var(--lightbox-padding) + 16px);right:calc(var(--lightbox-padding) + 24px);width:var(--lightbox-close);height:var(--lightbox-close);padding:0;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#33363c;cursor:pointer;transition:transform .2s}
 .lightbox-close svg{width:100%;height:100%;flex:none}
 .lightbox-close:hover{transform:scale(1.1)}
 /* 이미지를 못 불러와 어두운 바탕만 보일 때는 X가 보이도록 밝게 */
 .lightbox:has(.lightbox-image[hidden]) .lightbox-close{color:#fff}
-.lightbox-scroll{max-height:min(calc(var(--popup-height) + var(--lightbox-padding) * 2),calc(94svh - 2px));padding:var(--lightbox-padding);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#4a4f58 transparent}
+.lightbox-scroll{max-height:calc(94svh - 2px);padding:var(--lightbox-padding);overflow:auto;overscroll-behavior:contain}
 .lightbox-image{display:block;margin:0 auto;height:auto}
 .lightbox-image[hidden]{display:none}
 .lightbox-message{margin:calc(var(--lightbox-close) + 24px) 0 0;min-width:240px;max-width:420px;font-size:13px;line-height:1.8;color:#c5c9d0;text-align:center;overflow-wrap:anywhere}
